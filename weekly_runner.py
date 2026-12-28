@@ -11,7 +11,7 @@ from google.genai import types
 TELEGRAM_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 TARGET_CHAT_ID = int(os.environ["TELEGRAM_CHAT_ID"])
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 GIST_ID = os.environ["GIST_ID"].strip()
 GIST_TOKEN = os.environ["GIST_TOKEN"].strip()
