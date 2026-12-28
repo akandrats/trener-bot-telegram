@@ -2,11 +2,21 @@ name: Weekly Training Plan
 
 on:
   schedule:
-    - cron: "0 17 * * 0" # Niedziela 17:00 UTC (18:00 CET / 19:00 CEST)
+    - cron: "0 8 * * 0"   # Niedziela rano (UTC): przypomnienie o refleksjach
+    - cron: "0 17 * * 0"  # Niedziela wieczorem (UTC): aktualizacja planu
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "reminder lub plan"
+        required: true
+        default: "plan"
+        type: choice
+        options:
+          - reminder
+          - plan
 
 jobs:
-  plan:
+  run:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -14,7 +24,18 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - env:
+      - name: Send morning reminder
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.mode == 'reminder') || (github.event_name == 'schedule' && github.event.schedule == '0 8 * * 0') }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GIST_ID: ${{ secrets.GIST_ID }}
+          GIST_TOKEN: ${{ secrets.GIST_TOKEN }}
+          GIST_FILENAME: trainer_memory.json
+        run: python weekly_runner.py --reminder
+      - name: Generate and send weekly plan
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.mode == 'plan') || (github.event_name == 'schedule' && github.event.schedule == '0 17 * * 0') }}
+        env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
